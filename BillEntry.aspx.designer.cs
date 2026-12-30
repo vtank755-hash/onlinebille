@@ -15,6 +15,11 @@ namespace vivektank1
     {
 
         /// <summary>
+        /// lblError control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblError;
+
+        /// <summary>
         /// lblCustomer control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Label lblCustomer;

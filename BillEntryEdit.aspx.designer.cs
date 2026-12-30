@@ -15,6 +15,41 @@ namespace vivektank1
     {
 
         /// <summary>
+        /// btnAddCustomer control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnAddCustomer;
+
+        /// <summary>
+        /// rptItems control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Repeater rptItems;
+
+        /// <summary>
+        /// btnAddItem control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnAddItem;
+
+        /// <summary>
+        /// lblError control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblError;
+
+        /// <summary>
+        /// btnCancel control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnCancel;
+
+        /// <summary>
+        /// btnDelete control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnDelete;
+
+        /// <summary>
+        /// btnUpdate control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnUpdate;
+
+        /// <summary>
         /// lblCustomer control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Label lblCustomer;

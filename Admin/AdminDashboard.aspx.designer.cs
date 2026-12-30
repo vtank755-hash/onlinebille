@@ -9,9 +9,31 @@
 
 namespace vivektank1
 {
-
-
     public partial class AdminDashboard
     {
+        /// <summary>
+        /// lblTotalUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblTotalUsers;
+
+        /// <summary>
+        /// lblActiveUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblActiveUsers;
+
+        /// <summary>
+        /// lblInactiveUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblInactiveUsers;
+
+        /// <summary>
+        /// lblNewUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblNewUsers;
+
+        /// <summary>
+        /// rptUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Repeater rptUsers;
     }
 }

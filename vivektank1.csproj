@@ -113,7 +113,6 @@
     <Content Include="BillEntry.aspx" />
     <Content Include="BillDetails.aspx" />
     <Content Include="ViewBills.aspx" />
-    <Content Include="AdminDashboard.aspx" />
     <Content Include="Admin\AdminLogin.aspx" />
     <Content Include="Admin\AdminDashboard.aspx" />
     <Content Include="Admin\AdminActiveUsers.aspx" />
@@ -121,6 +120,9 @@
     <Content Include="Admin\AdminAllUsers.aspx" />
     <Content Include="Admin\AdminNewUsers.aspx" />
     <Content Include="Admin\AdminUserProfile.aspx" />
+    <Content Include="Admin\AdminDeleteUser.aspx" />
+    <Content Include="Admin\AdminUserDeleted.aspx" />
+    <Content Include="Admin\AdminUserManagement.aspx" />
     <Content Include="Admin\AdminEditUser.aspx" />
     <Content Include="BillEntryEdit.aspx" />
     <Content Include="About.aspx" />
@@ -211,19 +213,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="Db.cs" />
     <Compile Include="Index.aspx.cs">
       <DependentUpon>Index.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Index.aspx.designer.cs">
       <DependentUpon>Index.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="AdminDashboard.aspx.cs">
-      <DependentUpon>AdminDashboard.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AdminDashboard.aspx.designer.cs">
-      <DependentUpon>AdminDashboard.aspx</DependentUpon>
     </Compile>
     <Compile Include="Admin\AdminLogin.aspx.cs">
       <DependentUpon>AdminLogin.aspx</DependentUpon>
@@ -273,6 +269,28 @@
     </Compile>
     <Compile Include="Admin\AdminUserProfile.aspx.designer.cs">
       <DependentUpon>AdminUserProfile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\AdminUserData.cs" />
+    <Compile Include="Admin\AdminDeleteUser.aspx.cs">
+      <DependentUpon>AdminDeleteUser.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\AdminDeleteUser.aspx.designer.cs">
+      <DependentUpon>AdminDeleteUser.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\AdminUserDeleted.aspx.cs">
+      <DependentUpon>AdminUserDeleted.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\AdminUserDeleted.aspx.designer.cs">
+      <DependentUpon>AdminUserDeleted.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\AdminUserManagement.aspx.cs">
+      <DependentUpon>AdminUserManagement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\AdminUserManagement.aspx.designer.cs">
+      <DependentUpon>AdminUserManagement.aspx</DependentUpon>
     </Compile>
     <Compile Include="Admin\AdminEditUser.aspx.cs">
       <DependentUpon>AdminEditUser.aspx</DependentUpon>
@@ -414,12 +432,14 @@
     </Compile>
     <Compile Include="Site.Mobile.Master.cs">
       <DependentUpon>Site.Mobile.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Site.Mobile.Master.designer.cs">
       <DependentUpon>Site.Mobile.Master</DependentUpon>
     </Compile>
     <Compile Include="ViewSwitcher.ascx.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ViewSwitcher.ascx.designer.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>

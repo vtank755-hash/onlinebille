@@ -48,6 +48,9 @@
                     ForeColor="#DC2626" />
             </div>
 
+            <asp:Label ID="lblError" runat="server" CssClass="field-validator"
+                ForeColor="#DC2626" Visible="false" />
+
             <asp:Button ID="btnForgotPassword" runat="server"
                 Text="Forgot Password"
                 CssClass="btn-block"

@@ -4,48 +4,71 @@ using System.Web.UI;
 namespace vivektank1
 {
     /// <summary>
-    /// Edit User page code-behind.
-    /// Opened from the edit (pencil) button of the admin user list pages.
-    /// STATIC design page: "Update User" does not save anything yet.
-    /// Only a signed-in admin (Session["AdminId"]) may open this page.
+    /// Edit User page. Reads one Users row and writes the edited values back
+    /// with an UPDATE. The Status dropdown maps to the IsActive column.
     /// </summary>
     public partial class AdminEditUser : Page
     {
+        private string _userId = "USR-001";
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Server-side state management: only for a signed-in admin.
             if (Session["AdminId"] == null)
             {
                 Response.Redirect("~/Admin/AdminLogin.aspx");
                 return;
             }
 
-            // Top bar shows the title of this page instead of "Admin Dashboard".
             ((AdminMaster)Master).TopbarTitle = "Edit User";
 
-            // "Cancel" returns to the user list page the admin came from.
+            _userId = Request.QueryString["id"];
+            if (string.IsNullOrEmpty(_userId)) _userId = "USR-001";
+
+            if (!IsPostBack)
+            {
+                AdminUserData user = AdminUserData.Get(_userId);
+                _userId = user.Id;
+
+                txtFullName.Value = user.Name;
+                txtEmail.Value = user.Email;
+                txtMobile.Value = user.Mobile;
+                ddlStatus.Value = user.Status;
+                txtAddress.Value = user.Address;
+                lblInitials.InnerText = user.Initials;
+                lblSub.InnerText = "Update account details and preferences for " + user.Name + ".";
+            }
+
             Uri from = Request.UrlReferrer;
             if (from != null)
             {
                 string file = System.IO.Path.GetFileName(from.AbsolutePath);
-                string[] listPages = 
-                { 
-                    "AdminDashboard.aspx",
-                    "AdminAllUsers.aspx", 
-                    "AdminActiveUsers.aspx", 
-                    "AdminInactiveUsers.aspx", 
-                    "AdminNewUsers.aspx" 
+                string[] listPages =
+                {
+                    "AdminDashboard.aspx", "AdminUserManagement.aspx",
+                    "AdminUserProfile.aspx", "AdminAllUsers.aspx",
+                    "AdminActiveUsers.aspx", "AdminInactiveUsers.aspx",
+                    "AdminNewUsers.aspx"
                 };
 
                 if (Array.Exists(listPages, delegate(string p)
                     { return p.Equals(file, StringComparison.OrdinalIgnoreCase); }))
                 {
-                    lnkCancel.HRef = file;
+                    lnkCancel.HRef = file + from.Query;
                 }
             }
+        }
 
-            // Database phase: read ?id=USR-001, fill the fields with ADO.NET
-            // and make "Update User" run an UPDATE on the Users table.
+        protected void btnUpdate_Click(object sender, EventArgs e)
+        {
+            AdminUserData user = AdminUserData.Get(_userId);
+            user.Name = txtFullName.Value.Trim();
+            user.Email = txtEmail.Value.Trim();
+            user.Mobile = txtMobile.Value.Trim();
+            user.Status = ddlStatus.Value;
+            user.Address = txtAddress.Value.Trim();
+            AdminUserData.Save(user);
+
+            Response.Redirect("~/Admin/AdminUserProfile.aspx?id=" + user.Id);
         }
     }
 }

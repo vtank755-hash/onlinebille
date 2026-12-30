@@ -1,4 +1,4 @@
-f<%@ Page Title="Home" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Index.aspx.cs" Inherits="vivektank1.Index" %>
+<%@ Page Title="Home" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Index.aspx.cs" Inherits="vivektank1.Index" %>
 
 <%-- Home page: STATIC ONLY.
      No database, no ADO.NET, no SQL Server, no CRUD, no authentication,

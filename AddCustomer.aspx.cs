@@ -1,106 +1,166 @@
 using System;
 using System.Data;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 
 namespace vivektank1
 {
     /// <summary>
-    /// Add Customer code-behind.
-    /// Opened from Bill Entry (the "+" button). The customer id is
-    /// auto-generated (CST-1048, CST-1049, ...), the saved customers are
-    /// kept in Session["Customers"] and appear in the Bill Entry dropdown;
-    /// in the database phase the rows are written to the SQL Server
-    /// Customers table with ADO.NET (SqlCommand.ExecuteNonQuery).
+    /// Add / manage customers. New customers and edits are written to the
+    /// Customers table in OnlineBillingDB; the list below the form supports
+    /// edit and delete. Bill Entry reads the same table for its dropdown.
     /// </summary>
     public partial class AddCustomer : Page
     {
-        // Design figure: the Figma frame shows the next id as CST-1048.
         private const int BASE_ID = 1048;
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // State management: this page is only for a signed-in user.
             if (Session["UserId"] == null)
             {
                 Response.Redirect("~/Login.aspx");
                 return;
             }
 
-            // Sidebar highlighting + top bar text of the master page.
             DashboardMaster shell = (DashboardMaster)Master;
             shell.ActivateNav("Customers");
             shell.WelcomePrefix = "Active Session:";
 
             if (!IsPostBack)
             {
-                lblCustId.Text = "Auto ID: " + NextId();
+                int id = Db.ToInt(Request.QueryString["id"]);
+                if (id > 0)
+                {
+                    LoadCustomer(id);
+                }
+                else
+                {
+                    lblCustId.Text = "Auto ID: " + NextId();
+                }
             }
+
+            BindCustomers();
         }
 
-        /// <summary>
-        /// Next auto id: CST-1048 for the first saved customer,
-        /// CST-1049 for the second, ... (like the design frame).
-        /// Database phase: SELECT COUNT(*) FROM Customers and add 1.
-        /// </summary>
+        /// <summary>Next display code: CST-1048, CST-1049, ...</summary>
         private string NextId()
         {
-            return "CST-" + (BASE_ID + CustomerList.Rows.Count);
+            DataTable table = Db.Query("SELECT CustId FROM dbo.Customers");
+            int max = BASE_ID - 1;
+            foreach (DataRow row in table.Rows)
+            {
+                string code = Convert.ToString(row["CustId"]);
+                int dash = code.LastIndexOf('-');
+                int number;
+                if (dash >= 0 && int.TryParse(code.Substring(dash + 1), out number) && number > max)
+                {
+                    max = number;
+                }
+            }
+            return "CST-" + (max + 1);
         }
 
-        // --------------------------------------------------------------------
-        // Customers saved in Session (state management): every customer that
-        // is saved here is offered in the Bill Entry customer dropdown.
-        // Database phase: replaced by INSERT INTO Customers ... and the
-        // dropdown reads with SqlDataAdapter / DataSet.
-        // --------------------------------------------------------------------
-        private DataTable CustomerList
+        private void LoadCustomer(int id)
         {
-            get
+            DataTable table = Db.Query(
+                "SELECT CustomerId, CustId, Name, Mobile, Address FROM dbo.Customers WHERE CustomerId = @Id",
+                Db.P("@Id", id));
+
+            if (table.Rows.Count == 0)
             {
-                DataTable dt = Session["Customers"] as DataTable;
-                if (dt == null)
-                {
-                    dt = new DataTable("Customers");
-                    dt.Columns.Add("CustId", typeof(string));
-                    dt.Columns.Add("Name", typeof(string));
-                    dt.Columns.Add("Mobile", typeof(string));
-                    dt.Columns.Add("Address", typeof(string));
-                    Session["Customers"] = dt;
-                }
-                return dt;
+                lblMessage.Text = "Customer not found.";
+                lblMessage.Visible = true;
+                return;
             }
+
+            DataRow row = table.Rows[0];
+            hdnCustomerId.Value = Convert.ToString(row["CustomerId"]);
+            lblCustId.Text = "Editing: " + Convert.ToString(row["CustId"]);
+            txtName.Text = Convert.ToString(row["Name"]);
+            txtMobile.Text = Convert.ToString(row["Mobile"]);
+            txtAddress.Text = Convert.ToString(row["Address"]);
+            btnSave.Text = "✓ Update Customer";
+            btnDelete.Visible = true;
+        }
+
+        private void BindCustomers()
+        {
+            rptCustomers.DataSource = Db.Query(
+                @"SELECT CustomerId, CustId, Name, Mobile, Address
+                    FROM dbo.Customers ORDER BY CustomerId");
+            rptCustomers.DataBind();
         }
 
         protected void btnReset_Click(object sender, EventArgs e)
         {
-            // Simple state reset: reload the page with a fresh ViewState.
             Response.Redirect("~/AddCustomer.aspx");
         }
 
         protected void btnSave_Click(object sender, EventArgs e)
         {
-            // Red messages already stopped the client; guard the server too.
             if (!Page.IsValid)
             {
                 return;
             }
 
-            DataRow row = CustomerList.NewRow();
-            row["CustId"] = NextId();          // id is taken BEFORE the insert
-            row["Name"] = txtName.Text.Trim();
-            row["Mobile"] = txtMobile.Text.Trim();
-            row["Address"] = txtAddress.Text.Trim();
-            CustomerList.Rows.Add(row);
+            string name = txtName.Text.Trim();
+            string mobile = txtMobile.Text.Trim();
+            string address = txtAddress.Text.Trim();
+            int id = Db.ToInt(hdnCustomerId.Value);
 
-            // ----------------------------------------------------------------
-            // Database phase (ADO.NET):
-            //   INSERT INTO Customers (CustId, Name, Mobile, Address)
-            //   VALUES (@CustId, @Name, @Mobile, @Address)
-            //   SqlCommand.ExecuteNonQuery()
-            // ----------------------------------------------------------------
-            // Back to Bill Entry: the new customer is selected in the dropdown.
-            Response.Redirect("~/BillEntry.aspx?cust="
-                + Server.UrlEncode(txtName.Text.Trim()));
+            if (id > 0)
+            {
+                Db.Execute(
+                    @"UPDATE dbo.Customers
+                         SET Name = @Name, Mobile = @Mobile, Address = @Address
+                       WHERE CustomerId = @Id",
+                    Db.P("@Name", name),
+                    Db.P("@Mobile", mobile),
+                    Db.P("@Address", address),
+                    Db.P("@Id", id));
+
+                Response.Redirect("~/AddCustomer.aspx?saved=1");
+                return;
+            }
+
+            string custId = NextId();
+            Db.Execute(
+                @"INSERT INTO dbo.Customers (CustId, Name, Mobile, Address, CreatedOn)
+                  VALUES (@CustId, @Name, @Mobile, @Address, GETDATE())",
+                Db.P("@CustId", custId),
+                Db.P("@Name", name),
+                Db.P("@Mobile", mobile),
+                Db.P("@Address", address));
+
+            object newId = Db.Scalar(
+                "SELECT CustomerId FROM dbo.Customers WHERE CustId = @CustId",
+                Db.P("@CustId", custId));
+            Response.Redirect("~/BillEntry.aspx?cust=" + Db.ToInt(newId));
+        }
+
+        protected void btnDelete_Click(object sender, EventArgs e)
+        {
+            DeleteCustomer(Db.ToInt(hdnCustomerId.Value));
+            Response.Redirect("~/AddCustomer.aspx");
+        }
+
+        protected void rptCustomers_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            if (e.CommandName == "Delete")
+            {
+                DeleteCustomer(Db.ToInt(e.CommandArgument));
+                lblMessage.Text = "Customer deleted.";
+                lblMessage.Visible = true;
+                BindCustomers();
+            }
+        }
+
+        /// <summary>Detaches any old bills before removing the customer row.</summary>
+        private void DeleteCustomer(int id)
+        {
+            if (id <= 0) return;
+            Db.Execute("UPDATE dbo.Bills SET CustomerId = NULL WHERE CustomerId = @Id", Db.P("@Id", id));
+            Db.Execute("DELETE FROM dbo.Customers WHERE CustomerId = @Id", Db.P("@Id", id));
         }
     }
 }

@@ -1,0 +1,38 @@
+ONLINE BILLING SYSTEM - run instructions
+========================================
+
+Open vivektank1.sln in Visual Studio and press F5 (IIS Express).
+
+DATABASE
+--------
+LocalDB database is already attached and seeded in App_Data\OnlineBillingDB.mdf.
+On a new PC, run these two scripts once against (LocalDB)\MSSQLLocalDB:
+   Database\CreateOnlineBillingDB.sql
+   Database\UpgradeAndSeed.sql
+
+DEMO LOGINS
+-----------
+User  : rahul@email.com    password: user1234
+Admin : admin@billing.com  password: admin123
+
+You can also Register a new user, and use Forgot Password -> New Password to
+reset any account's password.
+
+WHAT IS DYNAMIC NOW (all backed by SQL Server)
+----------------------------------------------
+ 1. User Login            - Users table, active accounts only
+ 2. Register user         - INSERT into Users
+ 3. Customer add          - INSERT into Customers
+ 4. Customer select       - dropdown + Mobile/Address auto-fill from Customers
+ 5. Bill edit/update/delete - Bills + BillItems, one SQL transaction
+ 6. Customer edit/delete  - Manage Customers list on AddCustomer.aspx
+ 7. Bill print/download   - browser print + downloadable HTML invoice
+ 8. Admin login           - Users WHERE Role = 'Admin'
+ 9. Active users          - Users WHERE IsActive = 1 (show/edit/delete)
+10. Inactive users        - Users WHERE IsActive = 0 (show/edit/delete)
+11. Forgot password       - e-mail check + UPDATE Users password
+12. Profile edit          - SELECT / UPDATE Users
+13. Bill search/filter    - From/To date, Cash/Pending, customer/bill number
+
+Helper: Db.cs (shared ADO.NET layer, connection string "BillingDB" in Web.config).
+All queries are parameterised.

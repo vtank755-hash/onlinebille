@@ -1,20 +1,18 @@
 using System;
+using System.Data;
 using System.Web.UI;
 
 namespace vivektank1
 {
     /// <summary>
-    /// Login page code-behind.
-    /// Uses ASP.NET Validation Controls for input checking and Session state
-    /// for keeping the signed-in user. ADO.NET authentication against the
-    /// SQL Server Users table is wired up in the database phase.
+    /// Login page code-behind. Credentials are checked against the Users
+    /// table of OnlineBillingDB through the shared Db helper. Only active
+    /// accounts can sign in; the signed-in user is kept in Session.
     /// </summary>
     public partial class Login : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Server-side state management: an already signed-in user is
-            // sent straight to the dashboard.
             if (!IsPostBack && Session["UserId"] != null)
             {
                 Response.Redirect("~/Dashboard.aspx");
@@ -23,29 +21,46 @@ namespace vivektank1
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
-            // All validators of the "vgLogin" group have already run on the
-            // client and on the server; wrong input is marked red under its
-            // own field. Nothing else is shown on the page.
             if (!Page.IsValid)
             {
                 return;
             }
 
-            // ------------------------------------------------------------------
-            // Until the database phase this accepts any valid-format e-mail.
-            // In the database phase the same block is verified against the
-            // Users table with ADO.NET (SqlConnection / SqlCommand /
-            // SqlDataReader) before the Session values are written.
-            // ------------------------------------------------------------------
             string email = txtEmail.Text.Trim();
+            string password = txtPassword.Text.Trim();
 
-            // Server-side state management: remember the signed-in user and
-            // open the dashboard page.
-            Session["UserId"] = 1;                             // placeholder id
-            Session["UserName"] = email.Split('@')[0];         // e.g. "student"
-            Session["Role"] = "Admin";
+            DataTable users = Db.Query(
+                @"SELECT UserId, FullName, Email, Role, IsActive
+                    FROM dbo.Users
+                   WHERE Email = @Email AND [Password] = @Password",
+                Db.P("@Email", email),
+                Db.P("@Password", password));
+
+            if (users.Rows.Count == 0)
+            {
+                ShowError("Invalid email or password.");
+                return;
+            }
+
+            if (!Convert.ToBoolean(users.Rows[0]["IsActive"]))
+            {
+                ShowError("This account is inactive. Please contact the administrator.");
+                return;
+            }
+
+            DataRow user = users.Rows[0];
+            Session["UserId"] = Convert.ToInt32(user["UserId"]);
+            Session["UserName"] = Convert.ToString(user["FullName"]);
+            Session["Email"] = Convert.ToString(user["Email"]);
+            Session["Role"] = Convert.ToString(user["Role"]);
 
             Response.Redirect("~/Dashboard.aspx");
+        }
+
+        private void ShowError(string message)
+        {
+            lblError.Text = message;
+            lblError.Visible = true;
         }
     }
 }

@@ -63,18 +63,27 @@ namespace vivektank1
             bool onEditUser = string.Equals(current, "AdminEditUser.aspx",
                                             StringComparison.OrdinalIgnoreCase);
 
+            bool onDeleteUser = string.Equals(current, "AdminDeleteUser.aspx",
+                                              StringComparison.OrdinalIgnoreCase);
+            bool onUserDeleted = string.Equals(current, "AdminUserDeleted.aspx",
+                                               StringComparison.OrdinalIgnoreCase);
+            bool onManageUsers = string.Equals(current, "AdminUserManagement.aspx",
+                                               StringComparison.OrdinalIgnoreCase);
+
             lnkNavDashboard.Attributes["class"] = "admin-nav-item" + (onDashboard ? " is-active" : "");
             navUsersItem.Attributes["class"] = "admin-nav-item" +
-                ((onActiveUsers || onInactiveUsers || onAllUsers || onNewUsers || onUserProfile || onEditUser) ? " is-active" : "");
+                ((onActiveUsers || onInactiveUsers || onAllUsers || onNewUsers || onUserProfile || onEditUser || onDeleteUser || onUserDeleted || onManageUsers) ? " is-active" : "");
         }
 
         protected void lnkNavUsers_Click(object sender, EventArgs e)
         {
             // Server-side state management (no JavaScript): the button that was
             // clicked turns blue, all the other buttons go back to their
-            // normal background colour.
+            // normal background colour, then the Manage Users page opens.
             lnkNavDashboard.Attributes["class"] = "admin-nav-item";
             navUsersItem.Attributes["class"] = "admin-nav-item is-active";
+
+            Response.Redirect("~/Admin/AdminUserManagement.aspx");
         }
 
         protected void lnkLogout_Click(object sender, EventArgs e)

@@ -6,28 +6,21 @@ using System.Web.UI;
 namespace vivektank1
 {
     /// <summary>
-    /// View Bills code-behind - the list of every bill.
-    /// The From Date / To Date fields, the Status (Cash / Pending) options
-    /// and the Search Customer box are static UI only: no date filtering,
-    /// no status filtering and no name search is performed in this stage.
-    /// Database phase: AllBills() is replaced by
-    ///   SELECT BillNo, BillDate, Customer, Amount, Status FROM Bills
-    /// (SqlDataAdapter).
+    /// View Bills code-behind. The list is read from the Bills table and can
+    /// be filtered by a From/To date range, by Cash/Pending status and by a
+    /// customer name or bill number search text.
     /// </summary>
     public partial class ViewBills : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // State management: only for a signed-in user.
             if (Session["UserId"] == null)
             {
                 Response.Redirect("~/Login.aspx");
                 return;
             }
 
-            // View Bills page of the sidebar.
-            DashboardMaster shell = (DashboardMaster)Master;
-            shell.ActivateNav("ViewBills");
+            ((DashboardMaster)Master).ActivateNav("ViewBills");
 
             if (!IsPostBack)
             {
@@ -35,75 +28,79 @@ namespace vivektank1
             }
         }
 
-        /// <summary>Binds every bill. The From Date / To Date fields, the
-        /// Status options and the Search Customer box above the table are
-        /// static UI in this stage - they do not filter the list.</summary>
+        protected void btnSearch_Click(object sender, EventArgs e)
+        {
+            BindBills();
+        }
+
+        protected void btnClear_Click(object sender, EventArgs e)
+        {
+            txtFromDate.Text = "";
+            txtToDate.Text = "";
+            ddlStatus.SelectedIndex = 0;
+            txtSearch.Text = "";
+            BindBills();
+        }
+
         private void BindBills()
         {
-            DataTable bills = AllBills();
+            string fromText = txtFromDate.Text.Trim();
+            string toText = txtToDate.Text.Trim();
 
-            rptBills.DataSource = bills;
-            rptBills.DataBind();
+            object fromDate = fromText.Length == 0
+                ? DBNull.Value : (object)Db.ParseDate(fromText).Date;
+            object toDate = toText.Length == 0
+                ? DBNull.Value : (object)Db.ParseDate(toText).Date.AddDays(1);
 
-            // Message + counter of the page.
-            lblEmpty.Visible = (bills.Rows.Count == 0);
-            lblTotalRecords.Text = "Total Records: " + bills.Rows.Count;
-        }
+            string status = ddlStatus.SelectedValue;
+            string search = txtSearch.Text.Trim();
 
-        /// <summary>Every bill: bills saved in Bill Entry first,
-        /// then the five design bills.</summary>
-        private DataTable AllBills()
-        {
-            DataTable dt = new DataTable("AllBills");
-            dt.Columns.Add("BillNo", typeof(string));
-            dt.Columns.Add("BillDate", typeof(string));
-            dt.Columns.Add("Customer", typeof(string));
-            dt.Columns.Add("AmountText", typeof(string));
-            dt.Columns.Add("Status", typeof(string));
-            dt.Columns.Add("BadgeCss", typeof(string));
+            DataTable bills = Db.Query(
+                @"SELECT b.BillNo, b.BillDate,
+                         ISNULL(c.Name, N'Walk-in Customer') AS Customer,
+                         b.GrandTotal, b.PaymentMode
+                    FROM dbo.Bills b
+                    LEFT JOIN dbo.Customers c ON c.CustomerId = b.CustomerId
+                   WHERE (@From IS NULL OR b.BillDate >= @From)
+                     AND (@To IS NULL OR b.BillDate < @To)
+                     AND (@Status = N'' OR b.PaymentMode = @Status)
+                     AND (@Search = N''
+                          OR c.Name LIKE N'%' + @Search + N'%'
+                          OR b.BillNo LIKE N'%' + @Search + N'%')
+                   ORDER BY b.BillDate DESC, b.CreatedOn DESC",
+                Db.P("@From", fromDate),
+                Db.P("@To", toDate),
+                Db.P("@Status", status),
+                Db.P("@Search", search));
 
-            // 1) Bills saved in Bill Entry during this session.
-            DataTable saved = Session["SavedBills"] as DataTable;
-            if (saved != null)
+            DataTable list = new DataTable("AllBills");
+            list.Columns.Add("BillNo", typeof(string));
+            list.Columns.Add("BillDate", typeof(string));
+            list.Columns.Add("Customer", typeof(string));
+            list.Columns.Add("AmountText", typeof(string));
+            list.Columns.Add("Status", typeof(string));
+            list.Columns.Add("BadgeCss", typeof(string));
+
+            foreach (DataRow bill in bills.Rows)
             {
-                foreach (DataRow bill in saved.Rows)
-                {
-                    AddRow(dt,
-                        Convert.ToString(bill["BillNo"]),
-                        Convert.ToString(bill["BillDate"]),
-                        Convert.ToString(bill["Customer"]),
-                        Convert.ToDecimal(bill["Amount"]),
-                        Convert.ToString(bill["Status"]));
-                }
+                string mode = Convert.ToString(bill["PaymentMode"]);
+                DataRow row = list.NewRow();
+                row["BillNo"] = Convert.ToString(bill["BillNo"]);
+                row["BillDate"] = Db.FormatDate(bill["BillDate"]);
+                row["Customer"] = Convert.ToString(bill["Customer"]);
+                row["AmountText"] = Db.ToDecimal(bill["GrandTotal"]).ToString("N0", EnIn());
+                row["Status"] = mode;
+                row["BadgeCss"] = (mode == "Cash") ? "badge-cash" : "badge-pending";
+                list.Rows.Add(row);
             }
 
-            // 2) Design sample bills.
-            AddRow(dt, "BIL-201", "16-May-2026", "Rahul Patel", 12850m, "Cash");
-            AddRow(dt, "BIL-202", "14-May-2026", "Anjali Gupta", 24000m, "Cash");
-            AddRow(dt, "BIL-203", "12-May-2026", "Amit Yadav", 11500m, "Pending");
-            AddRow(dt, "BIL-204", "10-May-2026", "Raj Mehta", 15620m, "Pending");
-            AddRow(dt, "BIL-205", "09-May-2026", "Pooja Sharma", 34460m, "Pending");
+            rptBills.DataSource = list;
+            rptBills.DataBind();
 
-            return dt;
+            lblEmpty.Visible = (list.Rows.Count == 0);
+            lblTotalRecords.Text = "Total Records: " + list.Rows.Count;
         }
 
-        /// <summary>One row of the list (amount in Indian number format).</summary>
-        private void AddRow(DataTable dt, string billNo, string date,
-                            string customer, decimal amount, string status)
-        {
-            DataRow row = dt.NewRow();
-            row["BillNo"] = billNo;
-            row["BillDate"] = date;
-            row["Customer"] = customer;
-            row["AmountText"] = amount.ToString("N0", EnIn());
-            row["Status"] = status;
-
-            // Status is always Cash or Pending -> same word in the badge.
-            row["BadgeCss"] = (status == "Cash") ? "badge-cash" : "badge-pending";
-            dt.Rows.Add(row);
-        }
-
-        /// <summary>Indian number format: 12,850 (lakh grouping).</summary>
         private CultureInfo EnIn()
         {
             return CultureInfo.CreateSpecificCulture("en-IN");

@@ -15,6 +15,26 @@ namespace vivektank1
     {
 
         /// <summary>
+        /// lblMessage control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Label lblMessage;
+
+        /// <summary>
+        /// hdnCustomerId control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.HiddenField hdnCustomerId;
+
+        /// <summary>
+        /// rptCustomers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Repeater rptCustomers;
+
+        /// <summary>
+        /// btnDelete control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnDelete;
+
+        /// <summary>
         /// lblCustId control.
         /// </summary>
         /// <remarks>

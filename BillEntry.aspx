@@ -181,6 +181,9 @@
             </div>
 
             <div class="entry-actions">
+                <asp:Label ID="lblError" runat="server" CssClass="field-validator"
+                    ForeColor="#DC2626" Visible="false" />
+
                 <asp:Button ID="btnReset" runat="server"
                     Text="Reset"
                     CssClass="btn-reset"

@@ -181,6 +181,9 @@
                     ForeColor="#DC2626" />
             </div>
 
+            <asp:Label ID="lblError" runat="server" CssClass="field-validator"
+                ForeColor="#DC2626" Visible="false" />
+
             <asp:Button ID="btnRegister" runat="server"
                 Text="Register"
                 CssClass="btn-block"

@@ -89,6 +89,9 @@
                 <a class="auth-link" href="ForgotPassword.aspx" title="Forgot Password">Forgot Password?</a>
             </div>
 
+            <asp:Label ID="lblError" runat="server" CssClass="field-validator"
+                ForeColor="#DC2626" Visible="false" />
+
             <asp:Button ID="btnLogin" runat="server"
                 Text="Login"
                 CssClass="btn-block"

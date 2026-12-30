@@ -1,33 +1,28 @@
 using System;
 using System.Data;
 using System.Globalization;
+using System.Text;
+using System.Web;
 using System.Web.UI;
 
 namespace vivektank1
 {
     /// <summary>
-    /// Bill Details code-behind (the invoice of one bill).
-    /// Opened as BillDetails.aspx?bill=BIL-... from the View buttons.
-    /// Bills saved in Bill Entry are read from Session["SavedBills"] and
-    /// Session["BillItems"]; the five design bills use their sample items.
-    /// Database phase: the same two reads with ADO.NET, e.g.
-    ///   SELECT * FROM Bills      WHERE BillNo = @BillNo
-    ///   SELECT * FROM BillItems  WHERE BillNo = @BillNo
+    /// Bill Details code-behind. The invoice and its line items are read
+    /// from the Bills / BillItems tables. The page also offers Print (browser
+    /// print dialog) and Download (a self-contained HTML invoice file).
     /// </summary>
     public partial class BillDetails : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // State management: only for a signed-in user.
             if (Session["UserId"] == null)
             {
                 Response.Redirect("~/Login.aspx");
                 return;
             }
 
-            // Bill Details belongs to the bills section of the sidebar.
-            DashboardMaster shell = (DashboardMaster)Master;
-            shell.ActivateNav("ViewBills");
+            ((DashboardMaster)Master).ActivateNav("ViewBills");
 
             if (!IsPostBack)
             {
@@ -35,7 +30,6 @@ namespace vivektank1
             }
         }
 
-        /// <summary>Shows the bill named in the address bar (?bill=...).</summary>
         private void ShowBill()
         {
             string billNo = (Request.QueryString["bill"] ?? "").Trim();
@@ -45,148 +39,52 @@ namespace vivektank1
                 return;
             }
 
-            lblBillNo.Text = billNo;
+            DataTable bills = Db.Query(
+                @"SELECT b.BillNo, b.BillDate,
+                         ISNULL(c.Name, N'Walk-in Customer') AS Customer,
+                         ISNULL(c.Mobile, N'') AS Mobile,
+                         ISNULL(c.Address, N'') AS Address,
+                         b.PaymentMode, b.GrandTotal
+                    FROM dbo.Bills b
+                    LEFT JOIN dbo.Customers c ON c.CustomerId = b.CustomerId
+                   WHERE b.BillNo = @BillNo",
+                Db.P("@BillNo", billNo));
 
-            // 1) Bills saved in Bill Entry during this session.
-            DataTable saved = Session["SavedBills"] as DataTable;
-            if (saved != null)
+            if (bills.Rows.Count == 0)
             {
-                foreach (DataRow bill in saved.Rows)
-                {
-                    if (!string.Equals(Convert.ToString(bill["BillNo"]), billNo,
-                                       StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    lblDate.Text = Convert.ToString(bill["BillDate"]);
-                    lblCustomer.Text = Convert.ToString(bill["Customer"]);
-                    lblMobile.Text = bill.Table.Columns.Contains("Mobile")
-                        ? Convert.ToString(bill["Mobile"]) : "\u2013";
-                    lblAddress.Text = bill.Table.Columns.Contains("Address")
-                        ? Convert.ToString(bill["Address"]) : "\u2013";
-
-                    SetStatus(Convert.ToString(bill["Status"]));
-
-                    decimal total = Convert.ToDecimal(bill["Amount"]);
-
-                    // Item rows stored together with the bill.
-                    DataTable items = ItemTable();
-                    DataTable store = Session["BillItems"] as DataTable;
-                    if (store != null)
-                    {
-                        foreach (DataRow it in store.Rows)
-                        {
-                            if (string.Equals(Convert.ToString(it["BillNo"]), billNo,
-                                              StringComparison.OrdinalIgnoreCase))
-                            {
-                                AddItemRow(items, it["ItemName"], it["Qty"],
-                                           it["Rate"], it["Amount"]);
-                            }
-                        }
-                    }
-
-                    if (items.Rows.Count == 0)
-                    {
-                        lblNoItems.Visible = true;
-                    }
-
-                    BindItems(items, total);
-                    return;
-                }
-            }
-
-            // 2) Design sample bills BIL-201 ... BIL-205.
-            if (ShowSample(billNo))
-            {
+                ShowNotFound();
                 return;
             }
 
-            ShowNotFound();
-        }
+            DataRow bill = bills.Rows[0];
+            lblBillNo.Text = Convert.ToString(bill["BillNo"]);
+            lblDate.Text = Db.FormatDate(bill["BillDate"]);
+            lblCustomer.Text = Convert.ToString(bill["Customer"]);
+            lblMobile.Text = Convert.ToString(bill["Mobile"]);
+            lblAddress.Text = Convert.ToString(bill["Address"]);
+            SetStatus(Convert.ToString(bill["PaymentMode"]));
 
-        /// <summary>The five sample bills of the design, with their items.</summary>
-        private bool ShowSample(string billNo)
-        {
             DataTable items = ItemTable();
-            decimal total = 0m;
+            DataTable lines = Db.Query(
+                @"SELECT ItemName, Qty, Rate, Amount
+                    FROM dbo.BillItems WHERE BillNo = @BillNo ORDER BY ItemId",
+                Db.P("@BillNo", billNo));
 
-            switch (billNo)
+            foreach (DataRow line in lines.Rows)
             {
-                case "BIL-201":
-                    lblDate.Text = "16-May-2026";
-                    lblCustomer.Text = "Rahul Patel";
-                    lblMobile.Text = "9876543210";
-                    lblAddress.Text = "21 Nehru Nagar, Indore, Madhya Pradesh";
-                    SetStatus("Cash");
-                    total = SampleItem(items, "Dell 24\" IPS Monitor", 1, 11500m)
-                          + SampleItem(items, "Wireless Mouse & Keyboard Combo", 1, 1350m);
-                    break;
-
-                case "BIL-202":
-                    lblDate.Text = "14-May-2026";
-                    lblCustomer.Text = "Anjali Gupta";
-                    lblMobile.Text = "9825012345";
-                    lblAddress.Text = "7 Silver Heights, Bhopal, Madhya Pradesh";
-                    SetStatus("Cash");
-                    total = SampleItem(items, "HP Laptop 15s", 1, 21500m)
-                          + SampleItem(items, "Laptop Bag", 1, 2500m);
-                    break;
-
-                case "BIL-203":
-                    lblDate.Text = "12-May-2026";
-                    lblCustomer.Text = "Amit Yadav";
-                    lblMobile.Text = "9701122334";
-                    lblAddress.Text = "44 Shanti Villa, Jabalpur, Madhya Pradesh";
-                    SetStatus("Pending");
-                    total = SampleItem(items, "Canon Printer G2010", 1, 8900m)
-                          + SampleItem(items, "Ink Cartridge Set", 1, 2350m)
-                          + SampleItem(items, "USB Cable 1m", 1, 250m);
-                    break;
-
-                case "BIL-204":
-                    lblDate.Text = "10-May-2026";
-                    lblCustomer.Text = "Raj Mehta";
-                    lblMobile.Text = "9967801234";
-                    lblAddress.Text = "12 Gandhi Chowk, Ujjain, Madhya Pradesh";
-                    SetStatus("Pending");
-                    total = SampleItem(items, "ASUS Monitor 23.8\"", 1, 12999m)
-                          + SampleItem(items, "Logitech Keyboard", 1, 1499m)
-                          + SampleItem(items, "Optical Mouse", 1, 1122m);
-                    break;
-
-                case "BIL-205":
-                    lblDate.Text = "09-May-2026";
-                    lblCustomer.Text = "Pooja Sharma";
-                    lblMobile.Text = "9123456780";
-                    lblAddress.Text = "30 Lake View Colony, Bhopal, Madhya Pradesh";
-                    SetStatus("Pending");
-                    total = SampleItem(items, "Dell Laptop Inspiron", 1, 31000m)
-                          + SampleItem(items, "Laptop Sleeve", 1, 960m)
-                          + SampleItem(items, "Wireless Mouse", 1, 2500m);
-                    break;
-
-                default:
-                    return false;
+                AddItemRow(items, line["ItemName"], line["Qty"], line["Rate"], line["Amount"]);
             }
 
-            BindItems(items, total);
-            return true;
+            lblNoItems.Visible = (items.Rows.Count == 0);
+            BindItems(items, Db.ToDecimal(bill["GrandTotal"]));
         }
 
-        // --------------------------------------------------------------------
-        // Helpers
-        // --------------------------------------------------------------------
-
-        /// <summary>Status and Payment Mode: always "Cash" or "Pending"
-        /// (the same word that Bill Entry stores).</summary>
         private void SetStatus(string status)
         {
             string word = (status == "Cash") ? "Cash" : "Pending";
             lblMode.Text = word;
             lblStatus.Text = word;
-            lblStatus.CssClass = (word == "Cash") ? "badge badge-cash"
-                                                  : "badge badge-pending";
+            lblStatus.CssClass = (word == "Cash") ? "badge badge-cash" : "badge badge-pending";
         }
 
         private void ShowNotFound()
@@ -204,7 +102,6 @@ namespace vivektank1
             lblGrandTotal.Text = total.ToString("N2", EnIn());
         }
 
-        /// <summary>Table structure behind the item Repeater.</summary>
         private DataTable ItemTable()
         {
             DataTable dt = new DataTable("BillDetailItems");
@@ -216,7 +113,6 @@ namespace vivektank1
             return dt;
         }
 
-        /// <summary>One item row (values already stored with the bill).</summary>
         private void AddItemRow(DataTable dt, object name, object qty,
                                 object rate, object amount)
         {
@@ -225,25 +121,74 @@ namespace vivektank1
             row["ItemName"] = Convert.ToString(name);
             row["Qty"] = Convert.ToInt32(qty);
 
-            decimal r = Convert.ToDecimal(rate);
-            decimal a = Convert.ToDecimal(amount);
-
+            decimal r = Db.ToDecimal(rate);
+            decimal a = Db.ToDecimal(amount);
             row["RateText"] = r.ToString("N2", EnIn());
             row["AmountText"] = a.ToString("N2", EnIn());
             dt.Rows.Add(row);
         }
 
-        /// <summary>One sample item row; returns its amount for the total.</summary>
-        private decimal SampleItem(DataTable dt, string name, int qty, decimal rate)
-        {
-            AddItemRow(dt, name, qty, rate, qty * rate);
-            return qty * rate;
-        }
-
-        /// <summary>Indian number format: 11,500.00 (lakh grouping).</summary>
         private CultureInfo EnIn()
         {
             return CultureInfo.CreateSpecificCulture("en-IN");
+        }
+
+        /// <summary>Writes the invoice as a downloadable HTML file.</summary>
+        protected void btnDownload_Click(object sender, EventArgs e)
+        {
+            string billNo = (Request.QueryString["bill"] ?? "").Trim();
+            if (billNo.Length == 0)
+            {
+                return;
+            }
+
+            StringBuilder html = new StringBuilder();
+            html.Append("<!DOCTYPE html><html><head><meta charset='utf-8'>");
+            html.Append("<title>Bill ").Append(HttpUtility.HtmlEncode(billNo)).Append("</title>");
+            html.Append("<style>body{font-family:Arial,sans-serif;margin:32px;color:#222}");
+            html.Append("h1{font-size:22px}table{border-collapse:collapse;width:100%;margin-top:18px}");
+            html.Append("th,td{border:1px solid #ccc;padding:8px;text-align:left}");
+            html.Append("th{background:#f2f2f2}.total{font-size:18px;font-weight:bold;margin-top:18px}");
+            html.Append("</style></head><body>");
+            html.Append("<h1>Online Billing System - Invoice</h1>");
+            html.Append("<p><b>Bill No:</b> ").Append(HttpUtility.HtmlEncode(lblBillNo.Text)).Append("</p>");
+            html.Append("<p><b>Date:</b> ").Append(HttpUtility.HtmlEncode(lblDate.Text)).Append("</p>");
+            html.Append("<p><b>Customer:</b> ").Append(HttpUtility.HtmlEncode(lblCustomer.Text)).Append("</p>");
+            html.Append("<p><b>Mobile:</b> ").Append(HttpUtility.HtmlEncode(lblMobile.Text)).Append("</p>");
+            html.Append("<p><b>Address:</b> ").Append(HttpUtility.HtmlEncode(lblAddress.Text)).Append("</p>");
+            html.Append("<p><b>Payment Mode:</b> ").Append(HttpUtility.HtmlEncode(lblMode.Text)).Append("</p>");
+            html.Append("<table><thead><tr><th>#</th><th>Item</th><th>Qty</th>");
+            html.Append("<th>Rate</th><th>Amount</th></tr></thead><tbody>");
+
+            DataTable lines = Db.Query(
+                @"SELECT ItemName, Qty, Rate, Amount
+                    FROM dbo.BillItems WHERE BillNo = @BillNo ORDER BY ItemId",
+                Db.P("@BillNo", billNo));
+
+            int sno = 1;
+            foreach (DataRow line in lines.Rows)
+            {
+                html.Append("<tr><td>").Append(sno++).Append("</td><td>")
+                    .Append(HttpUtility.HtmlEncode(Convert.ToString(line["ItemName"])))
+                    .Append("</td><td>").Append(Convert.ToInt32(line["Qty"]))
+                    .Append("</td><td>").Append(Db.ToDecimal(line["Rate"]).ToString("N2", EnIn()))
+                    .Append("</td><td>").Append(Db.ToDecimal(line["Amount"]).ToString("N2", EnIn()))
+                    .Append("</td></tr>");
+            }
+
+            html.Append("</tbody></table>");
+            html.Append("<p class='total'>Grand Total: &#8377; ")
+                .Append(HttpUtility.HtmlEncode(lblGrandTotal.Text)).Append("</p>");
+            html.Append("</body></html>");
+
+            string fileName = "Bill_" + billNo.Replace(" ", "_") + ".html";
+            fileName = fileName.Replace("/", "_").Replace("\\", "_").Replace(":", "_");
+
+            Response.Clear();
+            Response.ContentType = "text/html";
+            Response.AddHeader("Content-Disposition", "attachment; filename=" + fileName);
+            Response.Write(html.ToString());
+            Response.End();
         }
 
         protected void btnBack_Click(object sender, EventArgs e)

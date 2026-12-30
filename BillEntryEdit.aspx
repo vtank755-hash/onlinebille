@@ -26,19 +26,16 @@
                     Text="Customer Name"></asp:Label>
 
                 <div class="customer-pick">
-                    <%-- Static value of the design (no AutoPostBack, no handler). --%>
                     <asp:DropDownList ID="ddlCustomer" runat="server"
-                        CssClass="form-control form-select">
+                        CssClass="form-control form-select"
+                        AutoPostBack="true"
+                        OnSelectedIndexChanged="ddlCustomer_SelectedIndexChanged">
                         <asp:ListItem Value="" Text="-- Select Customer --" />
-                        <asp:ListItem Value="Rahul Patel" Text="Rahul Patel" Selected="True" />
-                        <asp:ListItem Value="Anjali Gupta" Text="Anjali Gupta" />
-                        <asp:ListItem Value="Amit Yadav" Text="Amit Yadav" />
-                        <asp:ListItem Value="Raj Mehta" Text="Raj Mehta" />
-                        <asp:ListItem Value="Pooja Sharma" Text="Pooja Sharma" />
                     </asp:DropDownList>
 
-                    <%-- Static "+" button of the design (no handler yet). --%>
-                    <button type="button" class="btn-plus">+</button>
+                    <asp:Button ID="btnAddCustomer" runat="server" Text="+"
+                        CssClass="btn-plus" CausesValidation="false"
+                        OnClick="btnAddCustomer_Click" />
                 </div>
             </div>
 
@@ -123,42 +120,44 @@
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td class="cell-name">
-                        <input type="text" class="form-control item-input" value="Dell 24&quot; IPS Monitor" />
-                    </td>
-                    <td class="cell-qty">
-                        <input type="text" class="form-control item-input-sm" value="1" />
-                    </td>
-                    <td class="cell-rate">
-                        <input type="text" class="form-control item-input-sm" value="11500" />
-                    </td>
-                    <td class="cell-amt">&#8377; 11,500.00</td>
-                    <td class="act">
-                        <button type="button" class="btn-trash">&#128465;</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="cell-name">
-                        <input type="text" class="form-control item-input" value="Wireless Mouse &amp; Keyboard Combo" />
-                    </td>
-                    <td class="cell-qty">
-                        <input type="text" class="form-control item-input-sm" value="1" />
-                    </td>
-                    <td class="cell-rate">
-                        <input type="text" class="form-control item-input-sm" value="1350" />
-                    </td>
-                    <td class="cell-amt">&#8377; 1,350.00</td>
-                    <td class="act">
-                        <button type="button" class="btn-trash">&#128465;</button>
-                    </td>
-                </tr>
+                <asp:Repeater ID="rptItems" runat="server">
+                    <ItemTemplate>
+                        <tr>
+                            <td class="cell-name">
+                                <asp:TextBox ID="txtItemName" runat="server"
+                                    CssClass="form-control item-input"
+                                    Text='<%# Eval("ItemName") %>'></asp:TextBox>
+                            </td>
+                            <td class="cell-qty">
+                                <asp:TextBox ID="txtQty" runat="server"
+                                    CssClass="form-control item-input-sm"
+                                    AutoPostBack="true" OnTextChanged="ItemField_Changed"
+                                    Text='<%# Eval("Qty") %>'></asp:TextBox>
+                            </td>
+                            <td class="cell-rate">
+                                <asp:TextBox ID="txtRate" runat="server"
+                                    CssClass="form-control item-input-sm"
+                                    AutoPostBack="true" OnTextChanged="ItemField_Changed"
+                                    Text='<%# Eval("Rate") %>'></asp:TextBox>
+                            </td>
+                            <td class="cell-amt">
+                                <%# FormatAmount(Eval("Qty"), Eval("Rate")) %>
+                            </td>
+                            <td class="act">
+                                <asp:Button ID="btnDeleteRow" runat="server"
+                                    CssClass="btn-trash" Text="&#128465;"
+                                    CausesValidation="false" OnClick="btnDeleteRow_Click" />
+                            </td>
+                        </tr>
+                    </ItemTemplate>
+                </asp:Repeater>
             </tbody>
         </table>
 
         <div class="entry-tools">
-            <%-- Static "+ Add Item" button of the design (no handler). --%>
-            <button type="button" class="btn-green">+  Add Item</button>
+            <asp:Button ID="btnAddItem" runat="server" Text="+  Add Item"
+                CssClass="btn-green" CausesValidation="false"
+                OnClick="btnAddItem_Click" />
         </div>
 
         <hr class="entry-rule" />
@@ -170,9 +169,17 @@
             </div>
 
             <div class="entry-actions">
-                <%-- Static buttons of the design (no server handlers yet). --%>
-                <button type="button" class="btn-reset">Cancel</button>
-                <button type="button" class="btn-save">Update Invoice</button>
+                <asp:Label ID="lblError" runat="server" CssClass="field-validator"
+                    ForeColor="#DC2626" Visible="false" />
+                <asp:Button ID="btnCancel" runat="server" Text="Cancel"
+                    CssClass="btn-reset" CausesValidation="false"
+                    OnClick="btnCancel_Click" />
+                <asp:Button ID="btnDelete" runat="server" Text="Delete Bill"
+                    CssClass="btn-reset" CausesValidation="false"
+                    OnClientClick="return confirm('Delete this bill?');"
+                    OnClick="btnDelete_Click" />
+                <asp:Button ID="btnUpdate" runat="server" Text="Update Invoice"
+                    CssClass="btn-save" OnClick="btnUpdate_Click" />
             </div>
         </div>
 

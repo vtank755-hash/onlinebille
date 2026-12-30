@@ -53,89 +53,35 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><a class="admin-user-id" href="#">USR-003</a></td>
-                        <td>
-                            <span class="admin-user-cell">
-                                <span class="admin-avatar admin-avatar-purple">VM</span>
-                                <span class="admin-user-name">Vikram Malhotra</span>
-                            </span>
-                        </td>
-                        <td>vikram@email.com</td>
-                        <td>9876543212</td>
-                        <td class="admin-reg-date">10 Jan 2024</td>
-                        <td><span class="admin-badge-inactive">Inactive</span></td>
-                        <td>
-                            <span class="admin-actions">
-                                <a class="admin-icon-btn" href="AdminUserProfile.aspx" title="View">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M12 5C6.5 5 2.7 9.4 2 12c.7 2.6 4.5 7 10 7s9.3-4.4 10-7c-.7-2.6-4.5-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                    </svg>
-                                </a>
-                                <a class="admin-icon-btn" href="AdminEditUser.aspx" title="Edit">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                    </svg>
-                                </a>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td><a class="admin-user-id" href="#">USR-004</a></td>
-                        <td>
-                            <span class="admin-user-cell">
-                                <span class="admin-avatar admin-avatar-purple">AV</span>
-                                <span class="admin-user-name">Amit Verma</span>
-                            </span>
-                        </td>
-                        <td>amit@email.com</td>
-                        <td>9876543214</td>
-                        <td class="admin-reg-date">05 Dec 2023</td>
-                        <td><span class="admin-badge-active">Active</span></td>
-                        <td>
-                            <span class="admin-actions">
-                                <a class="admin-icon-btn" href="AdminUserProfile.aspx" title="View">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M12 5C6.5 5 2.7 9.4 2 12c.7 2.6 4.5 7 10 7s9.3-4.4 10-7c-.7-2.6-4.5-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                    </svg>
-                                </a>
-                                <a class="admin-icon-btn" href="AdminEditUser.aspx" title="Edit">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                    </svg>
-                                </a>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td><a class="admin-user-id" href="#">USR-002</a></td>
-                        <td>
-                            <span class="admin-user-cell">
-                                <span class="admin-avatar admin-avatar-green">PP</span>
-                                <span class="admin-user-name">Priya Patel</span>
-                            </span>
-                        </td>
-                        <td>priya@email.com</td>
-                        <td>9876543211</td>
-                        <td class="admin-reg-date">12 Nov 2023</td>
-                        <td><span class="admin-badge-active">Active</span></td>
-                        <td>
-                            <span class="admin-actions">
-                                <a class="admin-icon-btn" href="AdminUserProfile.aspx" title="View">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M12 5C6.5 5 2.7 9.4 2 12c.7 2.6 4.5 7 10 7s9.3-4.4 10-7c-.7-2.6-4.5-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />
-                                    </svg>
-                                </a>
-                                <a class="admin-icon-btn" href="AdminEditUser.aspx" title="Edit">
-                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
-                                    </svg>
-                                </a>
-                            </span>
-                        </td>
-                    </tr>
-                </tbody>
+                <asp:Repeater ID="rptUsers" runat="server">
+            <HeaderTemplate>
+                <table class="admin-table admin-user-table"><thead><tr>
+                    <th>User ID</th><th>Full Name</th><th>Email Address</th>
+                    <th>Mobile</th><th>Reg. Date</th><th>Status</th><th>Actions</th>
+                </tr></thead><tbody>
+            </HeaderTemplate>
+            <ItemTemplate>
+                <tr>
+                    <td><a class="admin-user-id" href='AdminUserProfile.aspx?id=<%# Eval("Id") %>'><%# Eval("Id") %></a></td>
+                    <td><span class="admin-user-cell">
+                        <span class="admin-avatar <%# Eval("AvatarCss") %>"><%# Eval("Initials") %></span>
+                        <span class="admin-user-name"><%# Eval("Name") %></span></span></td>
+                    <td><%# Eval("Email") %></td>
+                    <td><%# Eval("Mobile") %></td>
+                    <td class="admin-reg-date"><%# Eval("RegDate") %></td>
+                    <td><span class='admin-badge <%# Eval("StatusCss") %>'><%# Eval("Status") %></span></td>
+                    <td><span class="admin-actions">
+                        <a class="admin-icon-btn" href='AdminUserProfile.aspx?id=<%# Eval("Id") %>' title="View">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.4 2 12c.7 2.6 4.5 7 10 7s9.3-4.4 10-7c-.7-2.6-4.5-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /></svg></a>
+                        <a class="admin-icon-btn" href='AdminEditUser.aspx?id=<%# Eval("Id") %>' title="Edit">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg></a>
+                        <a class="admin-icon-btn admin-icon-danger" href='AdminDeleteUser.aspx?id=<%# Eval("Id") %>' title="Delete">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h4.5v2H3.5V5H8V4a1 1 0 0 1 1-1zm-2.5 6h11l-.93 11.2A1.5 1.5 0 0 1 16.07 21H7.93a1.5 1.5 0 0 1-1.5-1.38L5.5 9z" /></svg></a>
+                    </span></td>
+                </tr>
+            </ItemTemplate>
+            <FooterTemplate></tbody></table></FooterTemplate>
+        </asp:Repeater>
             </table>
         </div>
 

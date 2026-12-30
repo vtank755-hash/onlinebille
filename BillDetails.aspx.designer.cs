@@ -15,6 +15,16 @@ namespace vivektank1
     {
 
         /// <summary>
+        /// btnPrint control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnPrint;
+
+        /// <summary>
+        /// btnDownload control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Button btnDownload;
+
+        /// <summary>
         /// lblNotFound control.
         /// </summary>
         protected global::System.Web.UI.WebControls.Label lblNotFound;

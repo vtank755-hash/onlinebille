@@ -13,5 +13,10 @@ namespace vivektank1
 
     public partial class AdminInactiveUsers
     {
+
+        /// <summary>
+        /// rptUsers control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Repeater rptUsers;
     }
 }

@@ -15,12 +15,48 @@ namespace vivektank1
     {
 
         /// <summary>
+        /// lblSub control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblSub;
+
+        /// <summary>
+        /// lblInitials control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblInitials;
+
+        /// <summary>
+        /// txtFullName control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlInputText txtFullName;
+
+        /// <summary>
+        /// txtEmail control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlInputText txtEmail;
+
+        /// <summary>
+        /// txtMobile control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlInputText txtMobile;
+
+        /// <summary>
+        /// txtStatus control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlInputText txtStatus;
+
+        /// <summary>
+        /// txtAddress control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlTextArea txtAddress;
+
+        /// <summary>
+        /// lnkEdit control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkEdit;
+
+        /// <summary>
         /// lnkBack control.
         /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBack;
     }
 }

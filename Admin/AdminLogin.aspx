@@ -106,7 +106,7 @@
                 OnClick="btnAdminLogin_Click" />
 
             <div class="auth-links">
-                <a class="auth-link" href="AdminForgotPassword.aspx">Forgot Password?</a>
+                <a class="auth-link" href="../ForgotPassword.aspx">Forgot Password?</a>
                 <span class="auth-separator">|</span>
                 <a class="auth-link" href="../Login.aspx">Back to User Login</a>
             </div>

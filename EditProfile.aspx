@@ -21,8 +21,8 @@
             <p class="pf-sub">Manage your personal information and preferences.</p>
         </div>
 
-        <%-- Static button of the design (display only - nothing is saved). --%>
-        <button type="button" class="pf-save">Save Changes</button>
+        <asp:Button ID="btnSave" runat="server" Text="Save Changes"
+            CssClass="pf-save" OnClick="btnSave_Click" />
     </div>
 
     <%-- ============================= PHOTO CARD ========================== --%>
@@ -38,7 +38,8 @@
             </span>
 
             <div>
-                <div class="pf-name">Amit Kumar</div>
+                <asp:Label ID="lblNameDisplay" runat="server" CssClass="pf-name"
+                    Text="Amit Kumar" />
                 <div class="pf-role">B.Tech Student</div>
 
                 <div class="pf-photo-btns">

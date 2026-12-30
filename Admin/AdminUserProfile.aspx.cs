@@ -4,37 +4,45 @@ using System.Web.UI;
 namespace vivektank1
 {
     /// <summary>
-    /// User Profile page code-behind.
-    /// Opened from the view (eye) button of the admin user list pages.
-    /// Only a signed-in admin (Session["AdminId"]) may open this page.
+    /// User Profile (User Information) - read-only view of one Users row.
     /// </summary>
     public partial class AdminUserProfile : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Server-side state management: only for a signed-in admin.
             if (Session["AdminId"] == null)
             {
                 Response.Redirect("~/Admin/AdminLogin.aspx");
                 return;
             }
 
-            // Top bar shows the title of this page instead of "Admin Dashboard".
             ((AdminMaster)Master).TopbarTitle = "User Profile";
 
-            // "back" returns to the user list page the admin came from
-            // (All Users / Active Users / Inactive Users / New Users).
+            string userId = Request.QueryString["id"];
+            if (string.IsNullOrEmpty(userId)) userId = "USR-001";
+
+            AdminUserData user = AdminUserData.Get(userId);
+            _id = user.Id;
+
+            txtFullName.Value = user.Name;
+            txtEmail.Value = user.Email;
+            txtMobile.Value = user.Mobile;
+            txtStatus.Value = user.Status;
+            txtAddress.Value = user.Address;
+            lblInitials.InnerText = user.Initials;
+            lblSub.InnerText = "Update account details and preferences for " + user.Name + ".";
+
+            lnkEdit.HRef = "AdminEditUser.aspx?id=" + user.Id;
+
             Uri from = Request.UrlReferrer;
             if (from != null)
             {
                 string file = System.IO.Path.GetFileName(from.AbsolutePath);
-                string[] listPages = 
-                { 
-                    "AdminDashboard.aspx",
-                    "AdminAllUsers.aspx", 
-                    "AdminActiveUsers.aspx", 
-                    "AdminInactiveUsers.aspx", 
-                    "AdminNewUsers.aspx" 
+                string[] listPages =
+                {
+                    "AdminDashboard.aspx", "AdminUserManagement.aspx",
+                    "AdminAllUsers.aspx", "AdminActiveUsers.aspx",
+                    "AdminInactiveUsers.aspx", "AdminNewUsers.aspx"
                 };
 
                 if (Array.Exists(listPages, delegate(string p)
@@ -43,9 +51,8 @@ namespace vivektank1
                     lnkBack.HRef = file;
                 }
             }
-
-            // Database phase: read the ?id=USR-001 query string and fill the
-            // fields above with ADO.NET from the Users table in SQL Server.
         }
+
+        private string _id;
     }
 }

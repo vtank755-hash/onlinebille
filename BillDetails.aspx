@@ -93,6 +93,12 @@
     </asp:Panel>
 
     <div class="inv-actions">
+        <asp:Button ID="btnPrint" runat="server" Text="Print Bill"
+            CssClass="btn-primary inv-btn" CausesValidation="false"
+            OnClientClick="window.print(); return false;" />
+        <asp:Button ID="btnDownload" runat="server" Text="Download Bill"
+            CssClass="btn-primary inv-btn" CausesValidation="false"
+            OnClick="btnDownload_Click" />
         <asp:Button ID="btnBack" runat="server"
             Text="Back to View Bills"
             CssClass="btn-primary inv-btn"

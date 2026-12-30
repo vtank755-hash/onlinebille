@@ -45,14 +45,14 @@ BEGIN
     ON PRIMARY
     (
         NAME       = N'OnlineBillingDB',
-        FILENAME   = N'C:\PATH\TO\YOUR\PROJECT\App_Data\OnlineBillingDB.mdf',   -- << EDIT
+        FILENAME   = N'C:\asp project\online bille11  22\online bille11\App_Data\OnlineBillingDB.mdf',
         SIZE       = 8192KB,
         FILEGROWTH = 65536KB
     )
     LOG ON
     (
         NAME       = N'OnlineBillingDB_log',
-        FILENAME   = N'C:\PATH\TO\YOUR\PROJECT\App_Data\OnlineBillingDB_log.ldf',   -- << EDIT
+        FILENAME   = N'C:\asp project\online bille11  22\online bille11\App_Data\OnlineBillingDB_log.ldf',
         SIZE       = 2048KB,
         FILEGROWTH = 1024KB
     );
@@ -71,12 +71,15 @@ BEGIN
     CREATE TABLE dbo.Users
     (
         UserId    INT           IDENTITY(1,1) NOT NULL,
-        FullName  NVARCHAR(100) NOT NULL,
-        Email     NVARCHAR(100) NOT NULL,          -- login key
-        Mobile    NVARCHAR(10)  NOT NULL,
-        [Password] NVARCHAR(50) NOT NULL,
-        Role      NVARCHAR(20)  NOT NULL
+        FullName  NVARCHAR(200) NOT NULL,
+        Email     NVARCHAR(200) NOT NULL,          -- login key
+        Mobile    NVARCHAR(20)  NOT NULL,
+        [Password] NVARCHAR(100) NOT NULL,
+        Role      NVARCHAR(40)  NOT NULL
                   CONSTRAINT DF_Users_Role DEFAULT N'User',   -- 'Admin' / 'User'
+        IsActive  BIT           NOT NULL
+                  CONSTRAINT DF_Users_IsActive DEFAULT 1,      -- active / inactive users
+        Address   NVARCHAR(200) NULL,
         CreatedOn DATETIME      NOT NULL
                   CONSTRAINT DF_Users_CreatedOn DEFAULT GETDATE(),
 
@@ -94,10 +97,10 @@ BEGIN
     CREATE TABLE dbo.Customers
     (
         CustomerId INT           IDENTITY(1,1) NOT NULL,
-        CustId     NVARCHAR(12)  NOT NULL,         -- e.g. CST-1048
-        Name       NVARCHAR(100) NOT NULL,
-        Mobile     NVARCHAR(10)  NOT NULL,
-        Address    NVARCHAR(200) NOT NULL,
+        CustId     NVARCHAR(24)  NOT NULL,         -- e.g. CST-1048
+        Name       NVARCHAR(200) NOT NULL,
+        Mobile     NVARCHAR(20)  NOT NULL,
+        Address    NVARCHAR(400) NOT NULL,
         CreatedOn  DATETIME      NOT NULL
                    CONSTRAINT DF_Customers_CreatedOn DEFAULT GETDATE(),
 
@@ -116,11 +119,11 @@ IF OBJECT_ID(N'dbo.Bills', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Bills
     (
-        BillNo      NVARCHAR(30)  NOT NULL,        -- BIL-yyyyMMddHHmmss-####
+        BillNo      NVARCHAR(60)  NOT NULL,        -- BIL-yyyyMMddHHmmss-####
         BillDate    DATE          NOT NULL,
         CustomerId  INT           NULL,
         GrandTotal  DECIMAL(18,2) NOT NULL,
-        PaymentMode NVARCHAR(10)  NOT NULL,        -- only 'Cash' or 'Pending'
+        PaymentMode NVARCHAR(20)  NOT NULL,        -- only 'Cash' or 'Pending'
         CreatedBy   INT           NULL,
         CreatedOn   DATETIME      NOT NULL
                     CONSTRAINT DF_Bills_CreatedOn DEFAULT GETDATE(),
@@ -145,7 +148,7 @@ BEGIN
     (
         ItemId   INT           IDENTITY(1,1) NOT NULL,
         BillNo   NVARCHAR(30)  NOT NULL,
-        ItemName NVARCHAR(150) NOT NULL,
+        ItemName NVARCHAR(300) NOT NULL,
         Qty      INT           NOT NULL,
         Rate     DECIMAL(18,2) NOT NULL,
         Amount   DECIMAL(18,2) NOT NULL,           -- Qty x Rate
@@ -202,3 +205,7 @@ VALUES (N'Shop Admin', N'admin@billing.com', N'9000000000', N'admin123', N'Admin
 /* --------------------------- 5. CHECK ------------------------------------- */
 SELECT [Table] = name FROM sys.tables ORDER BY name;
 /* Expected: BillItems, Bills, Customers, Users  (4 rows)                   */
+
+/* IMPORTANT: after creating the database, also run UpgradeAndSeed.sql from
+   this same folder. It inserts the demo users (admin@billing.com / admin123),
+   the sample bills and the data used by every dynamic page.                 */

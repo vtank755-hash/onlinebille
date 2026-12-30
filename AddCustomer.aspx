@@ -111,4 +111,43 @@
 
     </div>
 
+    <%-- ==================== CUSTOMER LIST / EDIT / DELETE ==================== --%>
+    <div class="panel cust-panel" style="margin-top:18px;">
+        <h2 class="panel-title cust-title">Manage Customers</h2>
+        <p class="cust-sub">Edit or delete a customer from the list below.</p>
+
+        <asp:Label ID="lblMessage" runat="server" CssClass="field-validator"
+            ForeColor="#DC2626" Visible="false" />
+        <asp:HiddenField ID="hdnCustomerId" runat="server" Value="0" />
+
+        <asp:Repeater ID="rptCustomers" runat="server" OnItemCommand="rptCustomers_ItemCommand">
+            <HeaderTemplate>
+                <table class="dash-table"><thead><tr>
+                    <th>Cust ID</th><th>Name</th><th>Mobile</th><th>Address</th><th>Action</th>
+                </tr></thead><tbody>
+            </HeaderTemplate>
+            <ItemTemplate>
+                <tr>
+                    <td><%# Eval("CustId") %></td>
+                    <td><%# Eval("Name") %></td>
+                    <td><%# Eval("Mobile") %></td>
+                    <td><%# Eval("Address") %></td>
+                    <td class="act">
+                        <a class="btn-edit" href='AddCustomer.aspx?id=<%# Eval("CustomerId") %>'>Edit</a>
+                        <asp:LinkButton ID="lnkDelete" runat="server" CssClass="btn-view"
+                            CommandName="Delete" CommandArgument='<%# Eval("CustomerId") %>'
+                            OnClientClick="return confirm('Delete this customer?');">Delete</asp:LinkButton>
+                    </td>
+                </tr>
+            </ItemTemplate>
+            <FooterTemplate></tbody></table></FooterTemplate>
+        </asp:Repeater>
+
+        <div class="entry-actions" style="margin-top:12px;">
+            <asp:Button ID="btnDelete" runat="server" Text="Delete This Customer"
+                CssClass="btn-reset" CausesValidation="false"
+                Visible="false" OnClick="btnDelete_Click" />
+        </div>
+    </div>
+
 </asp:Content>

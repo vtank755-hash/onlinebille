@@ -3223,6 +3223,17 @@ a.admin-icon-btn {
     font-weight: 600;
 }
 
+/* Account Status dropdown (Edit User page) */
+select.admin-profile-input {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='%2364748B'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+}
+
 textarea.admin-profile-input {
     min-height: 96px;
     resize: vertical;
@@ -3292,5 +3303,331 @@ textarea.admin-profile-input {
     .admin-profile-photo-row {
         flex-direction: column;
         align-items: flex-start;
+    }
+}
+
+/* ==========================================================================
+   ADMIN DELETE USER PAGE
+   Confirmation card opened from the delete (trash) button of the user lists
+   (AdminDeleteUser.aspx?id=USR-003). Static design page.
+   ========================================================================== */
+
+.admin-delete-card {
+    box-sizing: border-box;
+    max-width: 600px;
+    margin: 6px auto 0;
+    background-color: #FFFFFF;
+    border: 1px solid #EDF0F6;
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+    padding: 44px 44px 40px;
+    text-align: center;
+}
+
+/* Red warning triangle in a light red circle */
+.admin-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background-color: #FCE7EC;
+    color: #DC2626;
+    margin-bottom: 22px;
+}
+
+.admin-delete-icon svg {
+    width: 42px;
+    height: 42px;
+    fill: currentColor;
+    display: block;
+}
+
+.admin-delete-title {
+    margin: 0 0 8px;
+    font-size: 27px;
+    font-weight: 800;
+    color: #1E2A6E;
+}
+
+.admin-delete-sub {
+    margin: 0 0 26px;
+    font-size: 15px;
+    color: #64748B;
+}
+
+/* Light gray box with the user that would be removed */
+.admin-delete-user-box {
+    box-sizing: border-box;
+    background-color: #F7F8FB;
+    border: 1px solid #EEF1F6;
+    border-radius: 12px;
+    padding: 20px 22px;
+    text-align: left;
+}
+
+.admin-delete-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.admin-delete-avatar {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #64748B, #334155);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-delete-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.admin-delete-id {
+    align-self: flex-start;
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.admin-delete-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1E2A6E;
+}
+
+.admin-delete-email {
+    font-size: 14px;
+    color: #64748B;
+}
+
+/* Mobile number / Total bills */
+.admin-delete-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+.admin-delete-meta-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #94A3B8;
+    margin-bottom: 5px;
+}
+
+.admin-delete-meta-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E3A8A;
+}
+
+/* Italic warning note with the small red "i" icon */
+.admin-delete-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 22px 2px 26px;
+    font-size: 14px;
+    font-style: italic;
+    color: #64748B;
+    text-align: left;
+}
+
+.admin-delete-note-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: #EF4444;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+}
+
+/* Cancel (outline) / Delete User (red, glowing) */
+.admin-delete-actions {
+    display: flex;
+    gap: 16px;
+}
+
+.admin-delete-cancel,
+.admin-delete-confirm {
+    box-sizing: border-box;
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-delete-cancel {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1F2937;
+}
+
+.admin-delete-cancel:hover {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+}
+
+.admin-delete-confirm {
+    background-color: #DC2626;
+    border: 1px solid #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 10px 22px rgba(220, 38, 38, 0.30);
+}
+
+.admin-delete-confirm:hover {
+    background-color: #B91C1C;
+    border-color: #B91C1C;
+}
+
+@media screen and (max-width: 760px) {
+    .admin-delete-card {
+        margin-left: -20px;
+        margin-right: -20px;
+        max-width: none;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 34px 24px 32px;
+    }
+
+    .admin-delete-actions {
+        flex-direction: column;
+    }
+
+    .admin-delete-meta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ==========================================================================
+   ADMIN USER DELETED (SUCCESS) PAGE
+   Shown after the red "Delete User" button of AdminDeleteUser.aspx.
+   ========================================================================== */
+
+.admin-deleted-card {
+    box-sizing: border-box;
+    max-width: 510px;
+    margin: 6px auto 0;
+    background-color: #FFFFFF;
+    border: 1px solid #EDF0F6;
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.07);
+    padding: 48px 46px 44px;
+    text-align: center;
+}
+
+/* Green check in a light green circle */
+.admin-deleted-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background-color: rgba(34, 197, 94, 0.15);
+    margin-bottom: 26px;
+}
+
+.admin-deleted-icon-core {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background-color: #22C55E;
+}
+
+.admin-deleted-icon-core svg {
+    width: 34px;
+    height: 34px;
+    fill: #FFFFFF;
+    display: block;
+}
+
+.admin-deleted-title {
+    margin: 0 0 14px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #1E2A6E;
+}
+
+.admin-deleted-text {
+    margin: 0 auto 30px;
+    max-width: 400px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #64748B;
+}
+
+/* Blue "Back to User List" button */
+.admin-deleted-back {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 56px;
+    border-radius: 8px;
+    background-color: #1D4ED8;
+    border: 1px solid #1D4ED8;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 12px 26px rgba(29, 78, 216, 0.35);
+}
+
+.admin-deleted-back:hover {
+    background-color: #1E40AF;
+    border-color: #1E40AF;
+    color: #FFFFFF;
+}
+
+@media screen and (max-width: 760px) {
+    .admin-deleted-card {
+        margin-left: -20px;
+        margin-right: -20px;
+        max-width: none;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 38px 24px 26px;
     }
 }

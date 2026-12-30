@@ -4,42 +4,39 @@ using System.Web.UI;
 namespace vivektank1
 {
     /// <summary>
-    /// Forgot Password code-behind - the user enters the e-mail address
-    /// and presses the button; the New Password page opens next (design
-    /// flow). The entered e-mail is kept in the Session for that step
-    /// (state management). No ValidationSummary: every validator prints
-    /// its red message only under the e-mail field.
-    /// Database phase: check the e-mail against the Users table with
-    ///   SELECT COUNT(*) FROM Users WHERE Email = @Email
-    /// before the page opens the New Password step.
+    /// Forgot Password - step 1. The e-mail is checked against the Users
+    /// table before the New Password page is opened; the address is carried
+    /// over in Session["ResetEmail"].
     /// </summary>
     public partial class ForgotPassword : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // For a signed-in user the Forgot Password page makes no sense.
             if (Session["UserId"] != null)
             {
                 Response.Redirect("~/Dashboard.aspx");
             }
         }
 
-        /// <summary>
-        /// "Forgot Password" button: valid e-mail -> keep it in the
-        /// Session and open the New Password page.
-        /// </summary>
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
-            // Server side validation of the e-mail (the red messages of
-            // the two validators print themselves under the field).
             if (!Page.IsValid)
             {
                 return;
             }
 
-            // E-mail of the reset step (shown by the database phase).
-            Session["ResetEmail"] = txtEmail.Text.Trim();
+            string email = txtEmail.Text.Trim();
+            object found = Db.Scalar("SELECT COUNT(*) FROM dbo.Users WHERE Email = @Email",
+                                     Db.P("@Email", email));
 
+            if (Db.ToInt(found) == 0)
+            {
+                lblError.Text = "No account was found for this email address.";
+                lblError.Visible = true;
+                return;
+            }
+
+            Session["ResetEmail"] = email;
             Response.Redirect("~/NewPassword.aspx");
         }
     }

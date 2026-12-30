@@ -55,10 +55,12 @@
         </div>
 
         <asp:Button ID="btnSearch" runat="server" Text="Search"
-            CssClass="btn-primary vb-search-btn" CausesValidation="false" />
+            CssClass="btn-primary vb-search-btn" CausesValidation="false"
+            OnClick="btnSearch_Click" />
 
         <asp:Button ID="btnClear" runat="server" Text="Clear"
-            CssClass="btn-reset vb-search-btn" CausesValidation="false" />
+            CssClass="btn-reset vb-search-btn" CausesValidation="false"
+            OnClick="btnClear_Click" />
 
     </div>
 
@@ -92,7 +94,7 @@
                             <td class="act">
                                 <a class="btn-view" href='BillDetails.aspx?bill=<%# Eval("BillNo") %>'>
                                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></svg>View</a>
-                                <a class="btn-edit" href="BillEntryEdit.aspx" title="Edit bill">
+                                <a class="btn-edit" href='BillEntryEdit.aspx?bill=<%# Eval("BillNo") %>' title="Edit bill">
                                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16z" /><path d="M13.8 5.4l4.8 4.8" /></svg></a>
                             </td>
                         </tr>
